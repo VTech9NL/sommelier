@@ -3,9 +3,13 @@
 declare(strict_types=1);
 
 use Carbon\CarbonImmutable;
+use Illuminate\Contracts\Cache\LockTimeoutException;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Exceptions;
 use Illuminate\Support\Facades\Queue;
+use Illuminate\Support\Sleep;
+use Vtech9\Sommelier\Anonymous\AnonymousSession;
 use Vtech9\Sommelier\Data\Feedback;
 use Vtech9\Sommelier\Data\Query;
 use Vtech9\Sommelier\Data\Score;
@@ -162,3 +166,32 @@ it('expires the session', function (): void {
 it('may not open a session with an empty guest id', function (): void {
     Sommelier::anonymous(' ');
 })->throws(InvalidArgumentException::class, 'The anonymous id may not be empty.');
+
+it('changes the store of a guest only under the lock of the guest', function (Closure $change): void {
+    Queue::fake();
+    $session = Sommelier::anonymous('g1');
+    $session->record('i1', 'view');
+
+    $lock = Cache::lock('sommelier:anonymous:g1:lock', 10);
+    $lock->get();
+    Sleep::fake(syncWithCarbon: true);
+
+    expect(fn () => $change($session))->toThrow(LockTimeoutException::class);
+
+    $lock->release();
+    Queue::assertNothingPushed();
+    expect(Cache::get('sommelier:anonymous:g1')['feedback'])->toHaveCount(1)
+        ->and(Cache::get('sommelier:anonymous:g1')['facets'])->toBe([]);
+})->with([
+    'record' => [fn (AnonymousSession $session) => $session->record('i2', 'view')],
+    'record a facet' => [fn (AnonymousSession $session) => $session->recordFacet(Facet::Country, 'in')],
+    'claim' => [fn (AnonymousSession $session) => $session->claim('u1')],
+]);
+
+it('does not lock the store of another guest', function (): void {
+    Cache::lock('sommelier:anonymous:g1:lock', 10)->get();
+
+    Sommelier::anonymous('g2')->record('i1', 'view');
+
+    expect(Cache::get('sommelier:anonymous:g2')['feedback'])->toHaveCount(1);
+});

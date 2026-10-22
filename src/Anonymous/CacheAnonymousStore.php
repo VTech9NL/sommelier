@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace Vtech9\Sommelier\Anonymous;
 
+use Closure;
 use Illuminate\Container\Attributes\Config;
+use Illuminate\Contracts\Cache\LockProvider;
 use Illuminate\Contracts\Cache\Repository;
 use Illuminate\Support\Fluent;
 use Override;
@@ -33,9 +35,22 @@ final readonly class CacheAnonymousStore implements AnonymousStore
     }
 
     #[Override]
-    public function put(string $id, array $document): void
+    public function update(string $id, Closure $change): void
     {
-        $this->cache->put($this->key($id), $document, $this->ttlMinutes * 60);
+        $store = $this->cache->getStore();
+        assert($store instanceof LockProvider);
+
+        $store->lock($this->key($id).':lock', 10)->block(5, function () use ($id, $change): void {
+            $document = $change($this->get($id));
+
+            if ($document === null) {
+                $this->forget($id);
+
+                return;
+            }
+
+            $this->cache->put($this->key($id), $document, $this->ttlMinutes * 60);
+        });
     }
 
     #[Override]
