@@ -98,7 +98,7 @@ final readonly class GorseEngine implements Engine
             return;
         }
 
-        $this->client->write('POST', '/api/feedback', array_map($this->feedbackRow(...), $feedback));
+        $this->client->write('PUT', '/api/feedback', array_map($this->feedbackRow(...), $feedback));
     }
 
     #[Override]
