@@ -37,9 +37,6 @@ final readonly class EngineGuard
     }
 
     /**
-     * Runs the call through the breaker. With the null driver, an open
-     * breaker or a failure of the engine it gives the fallback instead.
-     *
      * @param  Closure(Engine): Collection<int, Score>  $call
      * @param  Closure(): Collection<int, Score>  $fallback
      * @return Collection<int, Score>
