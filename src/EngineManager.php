@@ -7,6 +7,7 @@ namespace Vtech9\Sommelier;
 use Illuminate\Support\Manager;
 use Override;
 use Vtech9\Sommelier\Contracts\Engine;
+use Vtech9\Sommelier\Engines\Gorse\GorseEngine;
 use Vtech9\Sommelier\Engines\NullEngine;
 
 /**
@@ -20,6 +21,11 @@ final class EngineManager extends Manager
         assert($engine instanceof Engine);
 
         return $engine;
+    }
+
+    public function createGorseDriver(): GorseEngine
+    {
+        return $this->container->make(GorseEngine::class);
     }
 
     public function createNullDriver(): NullEngine
