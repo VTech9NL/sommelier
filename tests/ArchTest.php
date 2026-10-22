@@ -3,7 +3,9 @@
 declare(strict_types=1);
 
 use Illuminate\Support\Facades\File;
+use Illuminate\Support\Facades\Http;
 use Vtech9\Sommelier\Console\MakeScenarioCommand;
+use Vtech9\Sommelier\Engines\Gorse\GorseClient;
 use Vtech9\Sommelier\Facades\Sommelier;
 use Vtech9\Sommelier\Scenario;
 
@@ -16,6 +18,10 @@ arch()->preset()->strict()->ignoring([
 arch()->preset()->security()->ignoring([
     'assert',
 ]);
+
+arch('only the gorse client calls http')
+    ->expect(Http::class)
+    ->toOnlyBeUsedIn(GorseClient::class);
 
 arch('env is read only in config')
     ->expect('env')
