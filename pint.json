@@ -1,6 +1,6 @@
 {
     "preset": "laravel",
-    "notPath": ["tmp"],
+    "notPath": ["tmp", "src/Scenario.php"],
     "rules": {
         "array_push": true,
         "backtick_to_shell_exec": true,

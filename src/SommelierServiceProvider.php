@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Vtech9\Sommelier;
 
 use Illuminate\Support\ServiceProvider;
+use Vtech9\Sommelier\Console\MakeScenarioCommand;
 
 final class SommelierServiceProvider extends ServiceProvider
 {
@@ -20,5 +21,9 @@ final class SommelierServiceProvider extends ServiceProvider
         $this->publishes([
             __DIR__.'/../config/sommelier.php' => $this->app->configPath('sommelier.php'),
         ], 'sommelier-config');
+
+        $this->commands([
+            MakeScenarioCommand::class,
+        ]);
     }
 }
