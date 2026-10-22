@@ -11,6 +11,8 @@ final class SommelierServiceProvider extends ServiceProvider
     public function register(): void
     {
         $this->mergeConfigFrom(__DIR__.'/../config/sommelier.php', 'sommelier');
+
+        $this->app->singleton(EngineManager::class);
     }
 
     public function boot(): void

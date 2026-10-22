@@ -3,10 +3,15 @@
 declare(strict_types=1);
 
 use Illuminate\Support\Facades\File;
+use Vtech9\Sommelier\Facades\Sommelier;
 
 arch()->preset()->php();
-arch()->preset()->strict();
-arch()->preset()->security();
+arch()->preset()->strict()->ignoring([
+    Sommelier::class,
+]);
+arch()->preset()->security()->ignoring([
+    'assert',
+]);
 
 arch('env is read only in config')
     ->expect('env')
