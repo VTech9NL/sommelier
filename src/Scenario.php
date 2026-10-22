@@ -7,7 +7,7 @@ namespace Vtech9\Sommelier;
 use BackedEnum;
 use Vtech9\Sommelier\Contracts\NamedRecommender;
 use Vtech9\Sommelier\Enums\ScenarioKind;
-use Vtech9\Sommelier\Support\CircuitBreaker;
+use Vtech9\Sommelier\Support\EngineGuard;
 
 abstract class Scenario
 {
@@ -18,11 +18,7 @@ abstract class Scenario
         $scenario = resolve(static::class);
         assert($scenario instanceof self);
 
-        return new PendingScenario(
-            $scenario,
-            resolve(EngineManager::class),
-            resolve(CircuitBreaker::class),
-        );
+        return new PendingScenario($scenario, resolve(EngineGuard::class));
     }
 
     /**

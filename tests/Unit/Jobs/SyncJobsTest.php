@@ -11,6 +11,7 @@ use Vtech9\Sommelier\Facades\Sommelier;
 use Vtech9\Sommelier\Jobs\DeleteItem;
 use Vtech9\Sommelier\Jobs\DeleteUser;
 use Vtech9\Sommelier\Jobs\InsertFeedback;
+use Vtech9\Sommelier\Jobs\UpdateUserLabels;
 use Vtech9\Sommelier\Jobs\UpsertItem;
 use Vtech9\Sommelier\Jobs\UpsertUser;
 use Vtech9\Sommelier\Tests\Fixtures\Models\Article;
@@ -35,7 +36,7 @@ it('declares the retry rules of a sync job', function (string $job): void {
     expect($reflection->getAttributes(Tries::class)[0]->getArguments())->toBe([3])
         ->and($reflection->getAttributes(Backoff::class)[0]->getArguments())->toBe([[10, 60, 300]])
         ->and($reflection->getAttributes(Timeout::class)[0]->getArguments())->toBe([60]);
-})->with([UpsertItem::class, DeleteItem::class, UpsertUser::class, DeleteUser::class, InsertFeedback::class]);
+})->with([UpsertItem::class, DeleteItem::class, UpsertUser::class, DeleteUser::class, InsertFeedback::class, UpdateUserLabels::class]);
 
 it('fails the job when the engine fails, so the queue retries it', function (): void {
     Sommelier::fake()->failWith(new EngineFailed('down'));
