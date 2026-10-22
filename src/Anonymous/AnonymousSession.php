@@ -8,6 +8,7 @@ use BackedEnum;
 use Carbon\CarbonImmutable;
 use Closure;
 use Illuminate\Support\Collection;
+use Throwable;
 use Vtech9\Sommelier\Contracts\AnonymousStore;
 use Vtech9\Sommelier\Contracts\Engine;
 use Vtech9\Sommelier\Data\Feedback;
@@ -71,22 +72,49 @@ final readonly class AnonymousSession
     {
         $document = $this->store->pull($this->anonymousId);
 
-        foreach ($this->feedback($document, $userId) as $feedback) {
-            dispatch(new InsertFeedback($feedback));
-        }
+        try {
+            foreach ($this->feedback($document, $userId) as $feedback) {
+                dispatch(new InsertFeedback($feedback));
+            }
 
-        if ($document['facets'] !== []) {
-            dispatch(new UpdateUserLabels($userId, array_map(function (array $counts): array {
-                arsort($counts);
+            if ($document['facets'] !== []) {
+                dispatch(new UpdateUserLabels($userId, array_map(function (array $counts): array {
+                    arsort($counts);
 
-                return array_map(strval(...), array_keys($counts));
-            }, $document['facets'])));
+                    return array_map(strval(...), array_keys($counts));
+                }, $document['facets'])));
+            }
+        } catch (Throwable $throwable) {
+            $this->store->update($this->anonymousId, fn (array $current): array => $this->merge($document, $current));
+
+            throw $throwable;
         }
     }
 
     public function forget(): void
     {
         $this->store->pull($this->anonymousId);
+    }
+
+    /**
+     * @param  AnonymousDocument  $older
+     * @param  AnonymousDocument  $newer
+     * @return AnonymousDocument
+     */
+    private function merge(array $older, array $newer): array
+    {
+        $facets = $older['facets'];
+
+        foreach ($newer['facets'] as $facet => $counts) {
+            foreach ($counts as $value => $count) {
+                $facets[$facet][$value] = ($facets[$facet][$value] ?? 0) + $count;
+            }
+        }
+
+        return [
+            'feedback' => array_slice([...$older['feedback'], ...$newer['feedback']], -max(1, $this->maxFeedback)),
+            'facets' => $facets,
+        ];
     }
 
     /**

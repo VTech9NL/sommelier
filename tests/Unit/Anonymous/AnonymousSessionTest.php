@@ -218,3 +218,32 @@ it('dispatches the claim after it releases the lock of the guest', function (): 
     expect($free)->toBe([true, true])
         ->and(Cache::has('sommelier:anonymous:g1'))->toBeFalse();
 });
+
+it('keeps the feedback of a guest when the claim fails', function (): void {
+    Sommelier::fake()->failWith(new EngineFailed('down'));
+    $session = Sommelier::anonymous('g1');
+    $session->record('i1', 'view');
+    $session->record('i2', 'like');
+
+    expect(fn () => $session->claim('u1'))->toThrow(EngineFailed::class, 'down');
+
+    expect(array_column(Cache::get('sommelier:anonymous:g1')['feedback'], 'item'))->toBe(['i1', 'i2']);
+});
+
+it('merges the failed claim with the newer records of the guest', function (): void {
+    config()->set('sommelier.anonymous.max_feedback', 2);
+    Sommelier::fake()->failWith(new EngineFailed('down'));
+    $session = Sommelier::anonymous('g1');
+    $session->record('i1', 'view');
+    $session->record('i2', 'view');
+    $session->recordFacet(Facet::Country, 'in');
+    Event::listen(JobProcessing::class, function () use ($session): void {
+        $session->record('i3', 'view');
+        $session->recordFacet(Facet::Country, 'in');
+    });
+
+    expect(fn () => $session->claim('u1'))->toThrow(EngineFailed::class);
+
+    expect(array_column(Cache::get('sommelier:anonymous:g1')['feedback'], 'item'))->toBe(['i2', 'i3'])
+        ->and(Cache::get('sommelier:anonymous:g1')['facets'])->toBe(['country' => ['in' => 2]]);
+});
