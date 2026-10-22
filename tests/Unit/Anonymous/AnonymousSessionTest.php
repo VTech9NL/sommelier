@@ -4,8 +4,10 @@ declare(strict_types=1);
 
 use Carbon\CarbonImmutable;
 use Illuminate\Contracts\Cache\LockTimeoutException;
+use Illuminate\Queue\Events\JobProcessing;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Exceptions;
 use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Sleep;
@@ -186,12 +188,33 @@ it('changes the store of a guest only under the lock of the guest', function (Cl
     'record' => [fn (AnonymousSession $session) => $session->record('i2', 'view')],
     'record a facet' => [fn (AnonymousSession $session) => $session->recordFacet(Facet::Country, 'in')],
     'claim' => [fn (AnonymousSession $session) => $session->claim('u1')],
+    'forget' => [fn (AnonymousSession $session) => $session->forget()],
 ]);
 
 it('does not lock the store of another guest', function (): void {
     Cache::lock('sommelier:anonymous-lock:g1', 10)->get();
+    Sleep::fake(syncWithCarbon: true);
 
     Sommelier::anonymous('g2')->record('i1', 'view');
 
     expect(Cache::get('sommelier:anonymous:g2')['feedback'])->toHaveCount(1);
+});
+
+it('dispatches the claim after it releases the lock of the guest', function (): void {
+    Sommelier::fake();
+    $session = Sommelier::anonymous('g1');
+    $session->record('i1', 'view');
+    $session->recordFacet(Facet::Country, 'in');
+
+    $free = [];
+    Event::listen(JobProcessing::class, function () use (&$free): void {
+        $lock = Cache::lock('sommelier:anonymous-lock:g1', 10);
+        $free[] = $lock->get();
+        $lock->release();
+    });
+
+    $session->claim('u1');
+
+    expect($free)->toBe([true, true])
+        ->and(Cache::has('sommelier:anonymous:g1'))->toBeFalse();
 });

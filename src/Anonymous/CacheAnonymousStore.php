@@ -37,26 +37,34 @@ final readonly class CacheAnonymousStore implements AnonymousStore
     #[Override]
     public function update(string $id, Closure $change): void
     {
-        $store = $this->cache->getStore();
-        assert($store instanceof LockProvider);
-
-        $store->lock('sommelier:anonymous-lock:'.$id, 10)->block(5, function () use ($id, $change): void {
-            $document = $change($this->get($id));
-
-            if ($document === null) {
-                $this->forget($id);
-
-                return;
-            }
-
-            $this->cache->put($this->key($id), $document, $this->ttlMinutes * 60);
+        $this->locked($id, function () use ($id, $change): void {
+            $this->cache->put($this->key($id), $change($this->get($id)), $this->ttlMinutes * 60);
         });
     }
 
     #[Override]
-    public function forget(string $id): void
+    public function pull(string $id): array
     {
-        $this->cache->forget($this->key($id));
+        return $this->locked($id, function () use ($id): array {
+            $document = $this->get($id);
+            $this->cache->forget($this->key($id));
+
+            return $document;
+        });
+    }
+
+    /**
+     * @template TResult
+     *
+     * @param  Closure(): TResult  $callback
+     * @return TResult
+     */
+    private function locked(string $id, Closure $callback): mixed
+    {
+        $store = $this->cache->getStore();
+        assert($store instanceof LockProvider);
+
+        return $store->lock('sommelier:anonymous-lock:'.$id, 10)->block(5, $callback);
     }
 
     private function key(string $id): string

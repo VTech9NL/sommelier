@@ -18,11 +18,16 @@ interface AnonymousStore
     public function get(string $id): array;
 
     /**
-     * Reads, changes and writes the document under a lock of the id. A null change forgets it.
+     * Reads, changes and writes the document under a lock of the id.
      *
-     * @param  Closure(AnonymousDocument): (AnonymousDocument|null)  $change
+     * @param  Closure(AnonymousDocument): AnonymousDocument  $change
      */
     public function update(string $id, Closure $change): void;
 
-    public function forget(string $id): void;
+    /**
+     * Reads and forgets the document under a lock of the id.
+     *
+     * @return AnonymousDocument
+     */
+    public function pull(string $id): array;
 }

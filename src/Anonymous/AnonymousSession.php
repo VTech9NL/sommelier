@@ -69,26 +69,24 @@ final readonly class AnonymousSession
 
     public function claim(string $userId): void
     {
-        $this->store->update($this->anonymousId, function (array $document) use ($userId): null {
-            foreach ($this->feedback($document, $userId) as $feedback) {
-                dispatch(new InsertFeedback($feedback));
-            }
+        $document = $this->store->pull($this->anonymousId);
 
-            if ($document['facets'] !== []) {
-                dispatch(new UpdateUserLabels($userId, array_map(function (array $counts): array {
-                    arsort($counts);
+        foreach ($this->feedback($document, $userId) as $feedback) {
+            dispatch(new InsertFeedback($feedback));
+        }
 
-                    return array_map(strval(...), array_keys($counts));
-                }, $document['facets'])));
-            }
+        if ($document['facets'] !== []) {
+            dispatch(new UpdateUserLabels($userId, array_map(function (array $counts): array {
+                arsort($counts);
 
-            return null;
-        });
+                return array_map(strval(...), array_keys($counts));
+            }, $document['facets'])));
+        }
     }
 
     public function forget(): void
     {
-        $this->store->forget($this->anonymousId);
+        $this->store->pull($this->anonymousId);
     }
 
     /**
