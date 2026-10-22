@@ -172,7 +172,7 @@ it('changes the store of a guest only under the lock of the guest', function (Cl
     $session = Sommelier::anonymous('g1');
     $session->record('i1', 'view');
 
-    $lock = Cache::lock('sommelier:anonymous:g1:lock', 10);
+    $lock = Cache::lock('sommelier:anonymous-lock:g1', 10);
     $lock->get();
     Sleep::fake(syncWithCarbon: true);
 
@@ -189,7 +189,7 @@ it('changes the store of a guest only under the lock of the guest', function (Cl
 ]);
 
 it('does not lock the store of another guest', function (): void {
-    Cache::lock('sommelier:anonymous:g1:lock', 10)->get();
+    Cache::lock('sommelier:anonymous-lock:g1', 10)->get();
 
     Sommelier::anonymous('g2')->record('i1', 'view');
 

@@ -40,7 +40,7 @@ final readonly class CacheAnonymousStore implements AnonymousStore
         $store = $this->cache->getStore();
         assert($store instanceof LockProvider);
 
-        $store->lock($this->key($id).':lock', 10)->block(5, function () use ($id, $change): void {
+        $store->lock('sommelier:anonymous-lock:'.$id, 10)->block(5, function () use ($id, $change): void {
             $document = $change($this->get($id));
 
             if ($document === null) {
