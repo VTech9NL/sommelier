@@ -37,6 +37,12 @@ final class FakeEngine implements Engine
     /** @var list<Query> */
     private array $queries = [];
 
+    /** @var list<string> */
+    private array $deletedItemIds = [];
+
+    /** @var list<string> */
+    private array $deletedUserIds = [];
+
     private int $calls = 0;
 
     /** @var (Closure(Query, list<Feedback>): Collection<int, Score>)|null */
@@ -93,6 +99,7 @@ final class FakeEngine implements Engine
         $this->call();
 
         unset($this->items[$id]);
+        $this->deletedItemIds[] = $id;
     }
 
     #[Override]
@@ -110,6 +117,7 @@ final class FakeEngine implements Engine
         $this->call();
 
         unset($this->users[$id]);
+        $this->deletedUserIds[] = $id;
     }
 
     #[Override]
@@ -178,6 +186,16 @@ final class FakeEngine implements Engine
     public function assertItemNotUpserted(string $id): void
     {
         Assert::assertNotContains($id, $this->upsertedItemIds, "The item [{$id}] was upserted.");
+    }
+
+    public function assertItemDeleted(string $id): void
+    {
+        Assert::assertContains($id, $this->deletedItemIds, "The item [{$id}] was not deleted.");
+    }
+
+    public function assertUserDeleted(string $id): void
+    {
+        Assert::assertContains($id, $this->deletedUserIds, "The user [{$id}] was not deleted.");
     }
 
     public function assertUserUpserted(string $id): void

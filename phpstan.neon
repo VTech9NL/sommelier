@@ -8,6 +8,7 @@ parameters:
     paths:
         - config
         - src
+        - tests/Fixtures/Models
 
     level: max
 
