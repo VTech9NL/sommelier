@@ -1,0 +1,16 @@
+{
+    "name": "vtech9/sommelier",
+    "description": "A recommendation layer for Laravel, with drivers, in the style of Scout.",
+    "type": "library",
+    "license": "proprietary",
+    "require": {
+        "php": "^8.5",
+        "illuminate/support": "^13.0"
+    },
+    "autoload": {
+        "psr-4": {
+            "Vtech9\\Sommelier\\": "src/"
+        }
+    },
+    "minimum-stability": "stable"
+}
