@@ -6,6 +6,8 @@ namespace Vtech9\Sommelier;
 
 use Illuminate\Support\ServiceProvider;
 use Vtech9\Sommelier\Console\MakeScenarioCommand;
+use Vtech9\Sommelier\Console\SyncItemsCommand;
+use Vtech9\Sommelier\Console\SyncUsersCommand;
 
 final class SommelierServiceProvider extends ServiceProvider
 {
@@ -24,6 +26,8 @@ final class SommelierServiceProvider extends ServiceProvider
 
         $this->commands([
             MakeScenarioCommand::class,
+            SyncItemsCommand::class,
+            SyncUsersCommand::class,
         ]);
     }
 }

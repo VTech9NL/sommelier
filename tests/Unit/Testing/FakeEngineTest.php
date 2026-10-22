@@ -123,6 +123,14 @@ dataset('fake assertions', [
         fn (FakeEngine $fake) => $fake->upsertUser(new User('u1')),
         fn (FakeEngine $fake) => $fake->assertUserUpserted('u1'),
     ],
+    'item deleted' => [
+        fn (FakeEngine $fake) => $fake->deleteItem('i1'),
+        fn (FakeEngine $fake) => $fake->assertItemDeleted('i1'),
+    ],
+    'user deleted' => [
+        fn (FakeEngine $fake) => $fake->deleteUser('u1'),
+        fn (FakeEngine $fake) => $fake->assertUserDeleted('u1'),
+    ],
     'feedback inserted' => [
         fn (FakeEngine $fake) => $fake->insertFeedback([new Feedback('like', 'u1', 'i1', 1.0, CarbonImmutable::now())]),
         fn (FakeEngine $fake) => $fake->assertFeedbackInserted('like', 'u1', 'i1'),

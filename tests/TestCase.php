@@ -15,4 +15,10 @@ abstract class TestCase extends Orchestra
     {
         return [SommelierServiceProvider::class];
     }
+
+    #[Override]
+    protected function defineDatabaseMigrations(): void
+    {
+        $this->loadMigrationsFrom(__DIR__.'/Fixtures/migrations');
+    }
 }
