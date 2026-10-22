@@ -57,10 +57,9 @@ it('does not sync a user when auto sync is off', function (): void {
 });
 
 it('records feedback through the queue', function (): void {
+    $reader = Reader::query()->create(['language' => 'hi']);
     config()->set('sommelier.queue.connection', 'redis');
     config()->set('sommelier.queue.name', 'recommendations');
-
-    $reader = Reader::query()->create(['language' => 'hi']);
     Queue::fake();
 
     $reader->recordFeedback('i1', 'like', 2.0);
