@@ -6,7 +6,9 @@ namespace Vtech9\Sommelier;
 
 use Illuminate\Support\ServiceProvider;
 use Vtech9\Sommelier\Anonymous\CacheAnonymousStore;
+use Vtech9\Sommelier\Console\HealthCommand;
 use Vtech9\Sommelier\Console\MakeScenarioCommand;
+use Vtech9\Sommelier\Console\ScenarioCommand;
 use Vtech9\Sommelier\Console\SyncItemsCommand;
 use Vtech9\Sommelier\Console\SyncUsersCommand;
 use Vtech9\Sommelier\Contracts\AnonymousStore;
@@ -28,7 +30,9 @@ final class SommelierServiceProvider extends ServiceProvider
         ], 'sommelier-config');
 
         $this->commands([
+            HealthCommand::class,
             MakeScenarioCommand::class,
+            ScenarioCommand::class,
             SyncItemsCommand::class,
             SyncUsersCommand::class,
         ]);

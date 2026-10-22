@@ -10,7 +10,8 @@
         "illuminate/database": "^13.0",
         "illuminate/http": "^13.0",
         "illuminate/queue": "^13.0",
-        "illuminate/support": "^13.0"
+        "illuminate/support": "^13.0",
+        "laravel/mcp": "^1.1"
     },
     "require-dev": {
         "driftingly/rector-laravel": "^2.6",
