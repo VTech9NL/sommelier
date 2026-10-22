@@ -7,6 +7,7 @@ namespace Vtech9\Sommelier\Support;
 use Illuminate\Container\Attributes\Config;
 use Illuminate\Contracts\Cache\Repository;
 use Illuminate\Support\Facades\Date;
+use Vtech9\Sommelier\Enums\BreakerState;
 
 final readonly class CircuitBreaker
 {
@@ -36,6 +37,17 @@ final readonly class CircuitBreaker
         }
 
         return $this->cache->add(self::PROBE, true, $this->cooldown);
+    }
+
+    public function state(): BreakerState
+    {
+        $openUntil = $this->cache->get(self::OPEN_UNTIL);
+
+        return match (true) {
+            ! is_int($openUntil) => BreakerState::Closed,
+            Date::now()->getTimestamp() < $openUntil => BreakerState::Open,
+            default => BreakerState::HalfOpen,
+        };
     }
 
     /**

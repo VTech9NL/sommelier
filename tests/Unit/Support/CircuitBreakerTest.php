@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use Vtech9\Sommelier\Enums\BreakerState;
 use Vtech9\Sommelier\Support\CircuitBreaker;
 
 function openBreaker(): CircuitBreaker
@@ -30,15 +31,19 @@ it('opens after the failures in the window', function (): void {
 });
 
 it('lets one call through after the cool down', function (): void {
+    expect(resolve(CircuitBreaker::class)->state())->toBe(BreakerState::Closed);
+
     $breaker = openBreaker();
 
     $this->travel(config()->integer('sommelier.breaker.cooldown') - 1)->seconds();
 
-    expect($breaker->allows())->toBeFalse();
+    expect($breaker->allows())->toBeFalse()
+        ->and($breaker->state())->toBe(BreakerState::Open);
 
     $this->travel(1)->seconds();
 
-    expect($breaker->allows())->toBeTrue()
+    expect($breaker->state())->toBe(BreakerState::HalfOpen)
+        ->and($breaker->allows())->toBeTrue()
         ->and($breaker->allows())->toBeFalse();
 });
 
