@@ -34,6 +34,9 @@ final class FakeEngine implements Engine
     /** @var list<string> */
     private array $upsertedUserIds = [];
 
+    /** @var list<Query> */
+    private array $queries = [];
+
     private int $calls = 0;
 
     /** @var (Closure(Query, list<Feedback>): Collection<int, Score>)|null */
@@ -68,6 +71,7 @@ final class FakeEngine implements Engine
     public function recommendForSession(Query $query, array $feedback): Collection
     {
         $this->call();
+        $this->queries[] = $query;
 
         return $this->recommender instanceof Closure ? ($this->recommender)($query, $feedback) : collect();
     }
@@ -151,6 +155,19 @@ final class FakeEngine implements Engine
         $this->call();
 
         return new HealthStatus(ready: true);
+    }
+
+    /**
+     * @return list<Query>
+     */
+    public function recommended(): array
+    {
+        return $this->queries;
+    }
+
+    public function assertRecommended(Query $query): void
+    {
+        Assert::assertContainsEquals($query, $this->queries, 'The query was not sent to the engine.');
     }
 
     public function assertItemUpserted(string $id): void

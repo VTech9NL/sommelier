@@ -1,0 +1,25 @@
+<?php
+
+declare(strict_types=1);
+
+namespace {{ namespace }};
+
+use BackedEnum;
+use Vtech9\Sommelier\Enums\ScenarioKind;
+use Vtech9\Sommelier\Scenario;
+
+final class {{ class }} extends Scenario
+{
+    public function kind(): ScenarioKind
+    {
+        return ScenarioKind::Recommend;
+    }
+
+    /**
+     * @return list<BackedEnum>
+     */
+    public function facets(): array
+    {
+        return [];
+    }
+}

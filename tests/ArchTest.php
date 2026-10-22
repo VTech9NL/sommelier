@@ -3,10 +3,14 @@
 declare(strict_types=1);
 
 use Illuminate\Support\Facades\File;
+use Vtech9\Sommelier\Console\MakeScenarioCommand;
 use Vtech9\Sommelier\Facades\Sommelier;
+use Vtech9\Sommelier\Scenario;
 
 arch()->preset()->php();
 arch()->preset()->strict()->ignoring([
+    MakeScenarioCommand::class,
+    Scenario::class,
     Sommelier::class,
 ]);
 arch()->preset()->security()->ignoring([
