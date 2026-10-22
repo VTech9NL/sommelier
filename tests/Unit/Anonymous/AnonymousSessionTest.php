@@ -3,9 +3,15 @@
 declare(strict_types=1);
 
 use Carbon\CarbonImmutable;
+use Illuminate\Contracts\Cache\LockTimeoutException;
+use Illuminate\Queue\Events\JobProcessing;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Exceptions;
 use Illuminate\Support\Facades\Queue;
+use Illuminate\Support\Sleep;
+use Vtech9\Sommelier\Anonymous\AnonymousSession;
 use Vtech9\Sommelier\Data\Feedback;
 use Vtech9\Sommelier\Data\Query;
 use Vtech9\Sommelier\Data\Score;
@@ -162,3 +168,82 @@ it('expires the session', function (): void {
 it('may not open a session with an empty guest id', function (): void {
     Sommelier::anonymous(' ');
 })->throws(InvalidArgumentException::class, 'The anonymous id may not be empty.');
+
+it('changes the store of a guest only under the lock of the guest', function (Closure $change): void {
+    Queue::fake();
+    $session = Sommelier::anonymous('g1');
+    $session->record('i1', 'view');
+
+    $lock = Cache::lock('sommelier:anonymous-lock:g1', 10);
+    $lock->get();
+    Sleep::fake(syncWithCarbon: true);
+
+    expect(fn () => $change($session))->toThrow(LockTimeoutException::class);
+
+    $lock->release();
+    Queue::assertNothingPushed();
+    expect(Cache::get('sommelier:anonymous:g1')['feedback'])->toHaveCount(1)
+        ->and(Cache::get('sommelier:anonymous:g1')['facets'])->toBe([]);
+})->with([
+    'record' => [fn (AnonymousSession $session) => $session->record('i2', 'view')],
+    'record a facet' => [fn (AnonymousSession $session) => $session->recordFacet(Facet::Country, 'in')],
+    'claim' => [fn (AnonymousSession $session) => $session->claim('u1')],
+    'forget' => [fn (AnonymousSession $session) => $session->forget()],
+]);
+
+it('does not lock the store of another guest', function (): void {
+    Cache::lock('sommelier:anonymous-lock:g1', 10)->get();
+    Sleep::fake(syncWithCarbon: true);
+
+    Sommelier::anonymous('g2')->record('i1', 'view');
+
+    expect(Cache::get('sommelier:anonymous:g2')['feedback'])->toHaveCount(1);
+});
+
+it('dispatches the claim after it releases the lock of the guest', function (): void {
+    Sommelier::fake();
+    $session = Sommelier::anonymous('g1');
+    $session->record('i1', 'view');
+    $session->recordFacet(Facet::Country, 'in');
+
+    $free = [];
+    Event::listen(JobProcessing::class, function () use (&$free): void {
+        $lock = Cache::lock('sommelier:anonymous-lock:g1', 10);
+        $free[] = $lock->get();
+        $lock->release();
+    });
+
+    $session->claim('u1');
+
+    expect($free)->toBe([true, true])
+        ->and(Cache::has('sommelier:anonymous:g1'))->toBeFalse();
+});
+
+it('keeps the feedback of a guest when the claim fails', function (): void {
+    Sommelier::fake()->failWith(new EngineFailed('down'));
+    $session = Sommelier::anonymous('g1');
+    $session->record('i1', 'view');
+    $session->record('i2', 'like');
+
+    expect(fn () => $session->claim('u1'))->toThrow(EngineFailed::class, 'down');
+
+    expect(array_column(Cache::get('sommelier:anonymous:g1')['feedback'], 'item'))->toBe(['i1', 'i2']);
+});
+
+it('merges the failed claim with the newer records of the guest', function (): void {
+    config()->set('sommelier.anonymous.max_feedback', 2);
+    Sommelier::fake()->failWith(new EngineFailed('down'));
+    $session = Sommelier::anonymous('g1');
+    $session->record('i1', 'view');
+    $session->record('i2', 'view');
+    $session->recordFacet(Facet::Country, 'in');
+    Event::listen(JobProcessing::class, function () use ($session): void {
+        $session->record('i3', 'view');
+        $session->recordFacet(Facet::Country, 'in');
+    });
+
+    expect(fn () => $session->claim('u1'))->toThrow(EngineFailed::class);
+
+    expect(array_column(Cache::get('sommelier:anonymous:g1')['feedback'], 'item'))->toBe(['i2', 'i3'])
+        ->and(Cache::get('sommelier:anonymous:g1')['facets'])->toBe(['country' => ['in' => 2]]);
+});

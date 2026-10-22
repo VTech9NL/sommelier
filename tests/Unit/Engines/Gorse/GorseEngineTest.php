@@ -136,7 +136,7 @@ it('writes to gorse', function (Closure $call, string $method, string $url, ?arr
     'delete user' => [fn (GorseEngine $engine) => $engine->deleteUser('u1'), 'DELETE', 'http://gorse.test/api/user/u1', null],
     'insert feedback' => [
         fn (GorseEngine $engine) => $engine->insertFeedback([new Feedback('like', 'u1', 'i1', 2.0, CarbonImmutable::parse('2026-10-22 10:00:00'))]),
-        'POST',
+        'PUT',
         'http://gorse.test/api/feedback',
         [['FeedbackType' => 'like', 'UserId' => 'u1', 'ItemId' => 'i1', 'Value' => 2.0, 'Timestamp' => '2026-10-22T10:00:00Z', 'Comment' => '']],
     ],
