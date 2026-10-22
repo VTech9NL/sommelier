@@ -13,10 +13,8 @@ use Vtech9\Sommelier\Contracts\NamedRecommender;
 use Vtech9\Sommelier\Data\Item;
 use Vtech9\Sommelier\Data\Query;
 use Vtech9\Sommelier\Data\Score;
-use Vtech9\Sommelier\Engines\NullEngine;
 use Vtech9\Sommelier\Enums\ScenarioKind;
-use Vtech9\Sommelier\Exceptions\EngineFailed;
-use Vtech9\Sommelier\Support\CircuitBreaker;
+use Vtech9\Sommelier\Support\EngineGuard;
 
 final class PendingScenario
 {
@@ -39,8 +37,7 @@ final class PendingScenario
 
     public function __construct(
         private readonly Scenario $scenario,
-        private readonly EngineManager $manager,
-        private readonly CircuitBreaker $breaker,
+        private readonly EngineGuard $guard,
     ) {}
 
     public function for(?string $userId): self
@@ -108,23 +105,10 @@ final class PendingScenario
     {
         $this->ensureContext();
 
-        $engine = $this->manager->engine();
-
-        if ($engine instanceof NullEngine || ! $this->breaker->allows()) {
-            return $this->fallbackScores();
-        }
-
-        try {
-            $scores = $this->recommend($engine);
-        } catch (EngineFailed $engineFailed) {
-            report_if($this->breaker->recordFailure(), $engineFailed);
-
-            return $this->fallbackScores();
-        }
-
-        $this->breaker->recordSuccess();
-
-        return $scores;
+        return $this->guard->recommend(
+            $this->recommend(...),
+            fn (): Collection => EngineGuard::fallbackScores($this->fallback, $this->limit(), $this->itemId()),
+        );
     }
 
     /**
@@ -204,21 +188,5 @@ final class PendingScenario
         if ($missing !== null) {
             throw new InvalidArgumentException("The {$kind->value} scenario needs {$missing}.");
         }
-    }
-
-    /**
-     * @return Collection<int, Score>
-     */
-    private function fallbackScores(): Collection
-    {
-        if (! $this->fallback instanceof Closure) {
-            return collect();
-        }
-
-        return ($this->fallback)()
-            ->reject(fn (string $id): bool => $id === $this->itemId())
-            ->take($this->limit())
-            ->map(fn (string $id): Score => new Score($id, null))
-            ->values();
     }
 }

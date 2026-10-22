@@ -5,9 +5,11 @@ declare(strict_types=1);
 namespace Vtech9\Sommelier;
 
 use Illuminate\Support\ServiceProvider;
+use Vtech9\Sommelier\Anonymous\CacheAnonymousStore;
 use Vtech9\Sommelier\Console\MakeScenarioCommand;
 use Vtech9\Sommelier\Console\SyncItemsCommand;
 use Vtech9\Sommelier\Console\SyncUsersCommand;
+use Vtech9\Sommelier\Contracts\AnonymousStore;
 
 final class SommelierServiceProvider extends ServiceProvider
 {
@@ -16,6 +18,7 @@ final class SommelierServiceProvider extends ServiceProvider
         $this->mergeConfigFrom(__DIR__.'/../config/sommelier.php', 'sommelier');
 
         $this->app->singleton(EngineManager::class);
+        $this->app->bind(AnonymousStore::class, CacheAnonymousStore::class);
     }
 
     public function boot(): void
