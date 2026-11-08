@@ -22,7 +22,8 @@
         "pestphp/pest-plugin-laravel": "^5.0",
         "pestphp/pest-plugin-type-coverage": "^5.0",
         "rector/rector": "^2.6",
-        "roave/security-advisories": "dev-latest"
+        "roave/security-advisories": "dev-latest",
+        "symfony/filesystem": "^7.4 || ^8.0"
     },
     "autoload": {
         "psr-4": {
@@ -54,6 +55,17 @@
             "@test:types",
             "@test:type-coverage",
             "@test:unit"
+        ],
+        "test:task": [
+            "Composer\\Config::disableProcessTimeout",
+            "bash scripts/test-task.sh"
+        ],
+        "test:local": [
+            "Composer\\Config::disableProcessTimeout",
+            "@test:lint",
+            "@test:types",
+            "@test:type-coverage",
+            "@php scripts/test-coverage.php"
         ]
     },
     "extra": {
