@@ -57,7 +57,7 @@ After an update, inspect the diff by workspace `rules/laravel-tooling.md`.
 ## Repository facts
 
 The stack is PHP 8.5, Laravel 13, Orchestra Testbench and Pest 5.
-Code uses `Vtech9\Sommelier\` under `src/`; package configuration is in `config/sommelier.php`.
+Code is under `src/`; package configuration is in `config/sommelier.php`.
 The Engine drivers include a circuit breaker, sync only on change and a fake for tests.
 Host interfaces take string ids, never host models.
 Read `.ai/rules/sommelier.md` for driver selection, engine failure fallback and queue limits.
