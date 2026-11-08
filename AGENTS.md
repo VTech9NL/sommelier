@@ -69,28 +69,14 @@ Run setup from this worktree:
 
 ```bash
 /Users/harush/Projects/dsc-workspace/scripts/worktree-setup.sh sommelier
-composer update
-composer lint
-vendor/bin/pest tests/Unit/Engines/NullEngineTest.php
-composer test
 ```
 
-The setup script makes the workspace links and local environment.
-Use `composer update` to install dependencies when `vendor/` is absent. Do not commit the generated lock file.
-`composer lint` runs Rector and Pint. Replace the example test path with the narrow flow test for the task.
-`composer test` is the gate: lint checks, static analysis, 100% type coverage and 100% line coverage.
-Before completion, run the gate by the shared rule unless the task brief gives a narrower check.
-Run one gate per worktree at a time. Report the commands, results and any failure.
-
-Tests use Orchestra Testbench. Check `phpunit.xml` and `tests/TestCase.php` before changing test setup.
-The coverage step needs a coverage driver. Herd loads Xdebug only through `herd coverage`.
-On Herd, run the gate's lint, types and type coverage steps, then use this coverage command:
-
-```bash
-composer test:lint
-composer test:types
-composer test:type-coverage
-XDEBUG_MODE=coverage herd coverage vendor/bin/pest --parallel --coverage --exactly=100.0
-```
+Use `composer update` when `vendor/` is absent. Do not commit the generated lock file.
+Run `composer test:task` for each builder task. It checks lint, types, all tests and changed-line coverage.
+Set `PEST_PROCESSES` to override its default of 4 processes.
+Run `composer test:local` only in the nightly coverage job. It requires 100% line coverage and defaults to 10 processes.
+It uses PCOV from `tmp/pcov/pcov.so`, or Xdebug through Herd when PCOV is absent.
+`composer test` remains the CI gate. Run one gate per worktree at a time.
+Both local gates drop Laravel parallel test databases after the run.
 
 Give the coordinator docs notes for changed flows, rules, limits and edge cases, with file paths.
