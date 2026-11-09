@@ -72,7 +72,7 @@ Run setup from this worktree:
 ```
 
 Use `composer update` when `vendor/` is absent. Do not commit the generated lock file.
-Run `composer test:task` for each builder task. It checks lint, types, all tests and changed-line coverage.
+A builder runs only the test files of its task (`vendor/bin/pest <files>`) and Pint on its changed files. The coordinator runs `composer test:task` one time, when a feature or a phase closes. It checks lint, types, all tests and changed-line coverage.
 Set `PEST_PROCESSES` to override its default of 4 processes.
 Run `composer test:local` only in the nightly coverage job. It requires 100% line coverage and defaults to 10 processes.
 It uses PCOV from `tmp/pcov/pcov.so`, or Xdebug through Herd when PCOV is absent.
