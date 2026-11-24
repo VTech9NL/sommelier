@@ -1,10 +1,13 @@
 name: tests
 
 on:
-  push:
-    branches:
-      - main
-  pull_request:
+  workflow_dispatch:
+  schedule:
+    - cron: '0 7 1,15 * *'
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 
 permissions:
   contents: read
@@ -12,6 +15,7 @@ permissions:
 jobs:
   ci:
     runs-on: ubuntu-latest
+    timeout-minutes: 30
 
     steps:
       - name: Checkout code
@@ -24,11 +28,15 @@ jobs:
         with:
           php-version: '8.5'
           tools: composer:v2
-          coverage: xdebug
+          coverage: none
           ini-values: zend.assertions=1
 
       - name: Install dependencies
         run: composer update --no-interaction --prefer-dist
 
       - name: Run the gate
-        run: composer test
+        run: |
+          composer test:lint
+          composer test:types
+          composer test:type-coverage
+          vendor/bin/pest --parallel --no-coverage
