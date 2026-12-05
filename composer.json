@@ -2,7 +2,15 @@
     "name": "vtech9/sommelier",
     "description": "A recommendation layer for Laravel, with drivers, in the style of Scout.",
     "type": "library",
-    "license": "proprietary",
+    "license": "MIT",
+    "keywords": [
+        "laravel",
+        "recommendations",
+        "gorse",
+        "recommender",
+        "scout"
+    ],
+    "homepage": "https://github.com/VTech9NL/sommelier",
     "require": {
         "php": "^8.5",
         "illuminate/cache": "^13.0",
