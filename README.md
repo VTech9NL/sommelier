@@ -1,27 +1,27 @@
 # Sommelier
 
+> [!WARNING]
+> Sommelier is an early-stage product concept. It is not tested for production. Its API can change in each release.
+
 A recommendation layer for Laravel, in the style of Scout. A feed block asks a `Scenario` for item ids. An `Engine` contract gives the result. The package has two drivers: `gorse` (the Gorse REST API) and `null` (recommendations are off). When the engine is off, slow or down, the block gets its own fallback query, and the host never gets an exception.
 
 The package knows no host application. Each interface takes ids (strings), and the host maps its own models.
 
 ## Install
 
-The package is private. Add the repository and require it:
-
-```json
-"repositories": [
-    {"type": "vcs", "url": "https://github.com/VTech9NL/sommelier"}
-],
-"require": {
-    "vtech9/sommelier": "^0.1"
-}
+```bash
+composer require vtech9/sommelier
 ```
 
-Composer needs a GitHub token with read access to `VTech9NL/sommelier`: `composer config github-oauth.github.com <token>`. Laravel discovers the service provider.
+The package requires PHP 8.5 and Laravel 13. The `gorse` driver needs a running Gorse server. Laravel discovers the service provider.
+
+Publish the config:
+
+```bash
+php artisan vendor:publish --tag=sommelier-config
+```
 
 ## Config
-
-Publish the config with `php artisan vendor:publish --tag=sommelier-config`.
 
 | Env | Key | Default | Use |
 |---|---|---|---|
@@ -30,17 +30,20 @@ Publish the config with `php artisan vendor:publish --tag=sommelier-config`.
 | `GORSE_API_KEY` | `gorse.api_key` | none | Sent as `X-API-Key` when set |
 | `GORSE_TIMEOUT` | `gorse.timeout` | `1.5` | Seconds for a read, also to connect |
 | `GORSE_SYNC_TIMEOUT` | `gorse.sync_timeout` | `10` | Seconds for a write (in a job) |
-| `SOMMELIER_QUEUE_CONNECTION` | `queue.connection` | the default connection | The queue connection of the jobs |
+| `SOMMELIER_QUEUE_CONNECTION` | `queue.connection` | none | The queue connection of the jobs. Empty uses the default connection |
 | `SOMMELIER_QUEUE` | `queue.name` | `default` | The queue of the jobs |
 | `SOMMELIER_AUTO_SYNC` | `auto_sync` | `true` | Send the changes of the models to the engine |
-
-The keys `breaker.failures` (3), `breaker.window` (60 seconds) and `breaker.cooldown` (30 seconds) set the circuit breaker. The keys `anonymous.ttl_minutes` (1440) and `anonymous.max_feedback` (50) set the anonymous sessions.
+| none | `breaker.failures` | `3` | Failures inside the window that open the breaker |
+| none | `breaker.window` | `60` | Seconds of the failure window |
+| none | `breaker.cooldown` | `30` | Seconds the breaker stays open |
+| none | `anonymous.ttl_minutes` | `1440` | Minutes a guest session stays in the cache |
+| none | `anonymous.max_feedback` | `50` | Newest feedback rows kept for each guest |
 
 For development, use `RECOMMENDER_DRIVER=null`. Each block then uses its fallback query.
 
 ## A scenario
 
-Make a scenario with `php artisan make:scenario ForYou`. The command writes `app/Recommendations/ForYou.php`.
+Make a scenario with `php artisan make:scenario ForYou`. The command writes `app/Recommendations/ForYou.php`. `Facet` and `Recommender` in the example are enums of the host. `Recommender` implements `NamedRecommender`.
 
 ```php
 final class Related extends Scenario
@@ -97,7 +100,7 @@ The circuit breaker keeps its state in the cache, so all workers share it:
 2. It stays open for `breaker.cooldown` seconds. No call goes to the engine.
 3. Then it lets one call through. A success closes it. A failure opens it again.
 
-The package reports the first failure of each opening, not each failure.
+The package reports the first failure in a closed window, and a failed probe that opens the breaker again. It does not report every failure.
 
 ## Sync only on change
 
@@ -129,7 +132,7 @@ final class Article extends Model
 2. An update sends an upsert job only when an attribute of `recommendableAttributes()` changed.
 3. A delete sends a delete job.
 
-The observer runs after the commit and reads `auto_sync` at each event. A job reads the row again when it runs, so a late job sends the current row. Each job is safe to run two times, tries 3 times, and waits at most 300 seconds between the tries.
+The observer runs after the commit and reads `auto_sync` at each event. A job reads the row again when it runs, so a late job sends the current row. When that row is already gone, the upsert job is dropped. Each job is safe to run two times, tries 3 times, and waits at most 300 seconds between the tries.
 
 Record feedback through the queue: `$user->recordFeedback($itemId, 'like')`. Gorse keeps one feedback for each type, user and item, so a second run of the job changes nothing.
 
@@ -148,7 +151,7 @@ $scores = $session->recommend(12, 0, [], fn (): Collection => $query->pluck('id'
 $session->claim($userId);
 ```
 
-The cache keeps the newest `anonymous.max_feedback` entries of each guest for `anonymous.ttl_minutes`. `recommend()` uses the same breaker and fallback rule as a scenario. `claim()` sends the feedback of the guest to the user through the queue and empties the store. It also sends the counted facet values, the most counted first, to the job `UpdateUserLabels`, which adds them to the labels that the engine has for the user. `forget()` empties the store.
+The cache keeps the newest `anonymous.max_feedback` entries of each guest for `anonymous.ttl_minutes`. `recommend()` uses the same breaker and fallback rule as a scenario. `claim()` removes the guest document from the store, queues its feedback for the user, and queues `UpdateUserLabels` with the facet values ordered by count, the most counted first. That job merges those labels into the user: a facet from the claim replaces the same facet, and the other labels stay. If a dispatch fails, `claim()` puts the document back. `forget()` empties the store.
 
 ## The fake
 
@@ -187,3 +190,7 @@ composer test
 ```
 
 `AGENTS.md` has the rules for the work on this package.
+
+## License
+
+Sommelier is open-source software licensed under the [MIT license](LICENSE).
