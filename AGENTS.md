@@ -1,22 +1,21 @@
 # AGENTS.md
 
-`vtech9/sommelier` is a private Laravel package for recommendations, in the style of Scout.
+`vtech9/sommelier` is a public Laravel package for recommendations (GitHub and Packagist), in the style of Scout.
 It provides one `Scenario` API and an `Engine` contract, with `gorse` and `null` drivers.
 A host application uses the package contract. The package has no dependency on `dsc-core` or another host application.
 The package stays neutral: no host names or product terms in its source or rules.
 
 ## Shared sources and task input
 
-The workspace is `/Users/harush/Projects/dsc-workspace`.
+The workspace is `~/Projects/dsc-workspace`, the same path on each machine.
 It is the one source of shared rules, skills and the knowledge base.
-In a T3 worktree, `.ai/rules/workspace/`, `.agents/skills/` and `docs/` link to workspace sources.
+In a T3 worktree, `.ai/rules/workspace/`, `docs/` and the shared skills in `.agents/skills/` link to workspace sources.
 If a link is missing, read the source file in the workspace directly.
 Shared skills are in workspace `skills/`. A new process rule belongs in workspace `rules/`, never here.
-This file holds the repository agent's scope, limits and checks. Do not load workspace `agents/sommelier.md` again.
+This file holds the repository agent's scope, limits and checks.
 
 Read the PRD, task list and pages named in the brief.
-Build to workspace `designs/dsc-core-design.md` section 6.9.1 and the assigned plan in `plans/dsc-core/`.
-The package plan is `plans/dsc-core/phase-3-sommelier.md`.
+Build to workspace `designs/dsc-core-design.md` section 6.9.1.
 The knowledge base area is `docs/`; read a page only when the prompt names it or for a docs task.
 Use the shared `knowledge-base` skill only for documentation tasks.
 Use `test-suite-audit` only when the task calls for a test suite audit.
@@ -56,7 +55,7 @@ After an update, inspect the diff by workspace `rules/laravel-tooling.md`.
 
 ## Repository facts
 
-The stack is PHP 8.5, Laravel 13, Orchestra Testbench and Pest 5.
+The stack is PHP 8.5 or later (CI runs 8.6), Laravel 13, Orchestra Testbench and Pest 5.
 Code is under `src/`; package configuration is in `config/sommelier.php`.
 The Engine drivers include a circuit breaker, sync only on change and a fake for tests.
 Host interfaces take string ids, never host models.
@@ -68,7 +67,7 @@ It also holds the namespace and config boundary checks for package changes.
 Run setup from this worktree:
 
 ```bash
-/Users/harush/Projects/dsc-workspace/scripts/worktree-setup.sh sommelier
+~/Projects/dsc-workspace/scripts/worktree-setup.sh sommelier
 ```
 
 Use `composer update` when `vendor/` is absent. Do not commit the generated lock file.
@@ -76,7 +75,8 @@ A builder runs only the test files of its task (`vendor/bin/pest <files>`) and P
 Set `PEST_PROCESSES` to override its default of 4 processes.
 Run `composer test:local` only in the nightly coverage job. It requires 100% line coverage and defaults to 10 processes.
 It uses PCOV from `tmp/pcov/pcov.so`, or Xdebug through Herd when PCOV is absent.
-`composer test` remains the CI gate. Run one gate per worktree at a time.
+CI (`.github/workflows/tests.yml`) runs by hand and two times a month: lint, types, type coverage and tests, without coverage.
+`composer test` also requires 100% line coverage. Run one gate per worktree at a time.
 Both local gates drop Laravel parallel test databases after the run.
 
 Give the coordinator docs notes for changed flows, rules, limits and edge cases, with file paths.
