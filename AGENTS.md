@@ -2,20 +2,19 @@
 
 `vtech9/sommelier` is a public Laravel package for recommendations (GitHub and Packagist), in the style of Scout.
 It provides one `Scenario` API and an `Engine` contract, with `gorse` and `null` drivers.
-A host application uses the package contract. The package has no dependency on `dsc-core` or another host application.
+A host application uses the package contract. The package has no dependency on a host application.
 The package stays neutral: no host names or product terms in its source or rules.
 
 ## Shared sources and task input
 
-The workspace is `~/Projects/dsc-workspace`, the same path on each machine.
-It is the one source of shared rules, skills and the knowledge base.
+The private team workspace, which the brief names, is the one source of shared rules, skills and the knowledge base.
 In a T3 worktree, `.ai/rules/workspace/`, `docs/` and the shared skills in `.agents/skills/` link to workspace sources.
 If a link is missing, read the source file in the workspace directly.
 Shared skills are in workspace `skills/`. A new process rule belongs in workspace `rules/`, never here.
 This file holds the repository agent's scope, limits and checks.
 
 Read the PRD, task list and pages named in the brief.
-Build to workspace `designs/dsc-core-design.md` section 6.9.1.
+Build to the recommender section of the workspace design that the brief names.
 The knowledge base area is `docs/`; read a page only when the prompt names it or for a docs task.
 Use the shared `knowledge-base` skill only for documentation tasks.
 Use `test-suite-audit` only when the task calls for a test suite audit.
@@ -42,13 +41,13 @@ After an update, inspect the diff by workspace `rules/laravel-tooling.md`.
 ## Scope and limits
 
 1. Write only in this repository, on the task branch. Read other repositories only.
-2. Read `dscgirls` code only to learn current behaviour. Never use it as a dependency.
+2. Read the code of a host application only to learn current behaviour. Never use it as a dependency.
    Never run Artisan, tests or queries there.
-3. Use no host words in `src/` or `config/`: no `dsc`, `performer`, `member`, `gender` or `site`.
+3. Use no host words in `src/` or `config/`: no host name, `performer`, `member`, `gender` or `site`.
    Check this boundary in `tests/ArchTest.php`.
 4. Store no local feedback rows. Do not add a `database` engine. Send feedback only to the engine.
-5. Use LaraGorse only as a reference for the Gorse API and its behaviour. Never copy its files.
-   Its reference clone is the workspace sibling `laragorse/`.
+5. The content of the team's earlier Gorse package moves into this package as the `gorse` driver, by the design.
+   Never copy a file blindly: fit each part to the `Scenario` API, the `Engine` contract and these limits.
 6. Commit no `composer.lock`. A package lets the host resolve dependency versions.
 7. Commit logical steps locally by the shared Git rules. Report to the coordinator.
    Never merge. Push or open a PR only on request.
@@ -64,19 +63,14 @@ It also holds the namespace and config boundary checks for package changes.
 
 ## Commands and checks
 
-Run setup from this worktree:
-
-```bash
-~/Projects/dsc-workspace/scripts/worktree-setup.sh sommelier
-```
+Run the worktree setup command that the brief names from this worktree.
 
 Use `composer update` when `vendor/` is absent. Do not commit the generated lock file.
 A builder runs only the test files of its task (`vendor/bin/pest <files>`) and Pint on its changed files. The coordinator runs `composer test:task` one time, when a feature or a phase closes. It checks lint, types, all tests and changed-line coverage.
 Set `PEST_PROCESSES` to override its default of 4 processes.
-Run `composer test:local` only in the nightly coverage job. It requires 100% line coverage and defaults to 10 processes.
-It uses PCOV from `tmp/pcov/pcov.so`, or Xdebug through Herd when PCOV is absent.
+Never run `composer test:local`, `composer test` or a full coverage job: they still measure line coverage.
 CI (`.github/workflows/tests.yml`) runs by hand and two times a month: lint, types, type coverage and tests, without coverage.
-`composer test` also requires 100% line coverage. Run one gate per worktree at a time.
-Both local gates drop Laravel parallel test databases after the run.
+Run one gate per worktree at a time.
+The task gate drops Laravel parallel test databases after the run.
 
 Give the coordinator docs notes for changed flows, rules, limits and edge cases, with file paths.
