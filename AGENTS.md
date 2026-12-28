@@ -13,7 +13,7 @@ If a link is missing, read the source file in the workspace directly.
 Shared skills are in workspace `skills/`. A new process rule belongs in workspace `rules/`, never here.
 This file holds the repository agent's scope, limits and checks.
 
-Read the PRD, task list and pages named in the brief.
+Read the current assignment and only the linked requirements and checks it needs.
 Build to the recommender section of the workspace design that the brief names.
 The knowledge base area is `docs/`; read a page only when the prompt names it or for a docs task.
 Use the shared `knowledge-base` skill only for documentation tasks.
@@ -23,7 +23,7 @@ Use `test-suite-audit` only when the task calls for a test suite audit.
 
 1. Read `.ai/rules/workspace/load-map.md` and load the rows of your task.
 2. Read `.ai/rules/index.md`. Load each repository rule whose paths match the task.
-3. If present, read `.ai/laravel-boost.md` for generated installed-version facts. Shared rules win each conflict.
+3. Consult generated guidance only when installed-version facts are needed. Shared rules win each conflict.
 
 Load the union of matching rows once. Do not load all shared rules or coordinator instructions.
 For a normal PHP flow, load the PHP, read/write flow and test rows.
