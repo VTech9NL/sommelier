@@ -1,76 +1,31 @@
 # AGENTS.md
 
-`vtech9/sommelier` is a public Laravel package for recommendations (GitHub and Packagist), in the style of Scout.
-It provides one `Scenario` API and an `Engine` contract, with `gorse` and `null` drivers.
-A host application uses the package contract. The package has no dependency on a host application.
-The package stays neutral: no host names or product terms in its source or rules.
+`vtech9/sommelier` is a public Laravel package (GitHub, Packagist) for recommendations, in the style of Scout: one `Scenario` API, an `Engine` contract, `gorse` and `null` drivers.
+Hosts use the package contract; the package never depends on a host.
+The private team workspace that the brief names holds the shared rules: read its `AGENTS.md`, then `.ai/rules/sommelier.md`.
 
-## Shared sources and task input
+## Rules
 
-The private team workspace, which the brief names, is the one source of shared rules, skills and the knowledge base.
-In a T3 worktree, `.ai/rules/workspace/`, `docs/` and the shared skills in `.agents/skills/` link to workspace sources.
-If a link is missing, read the source file in the workspace directly.
-Shared skills are in workspace `skills/`. A new process rule belongs in workspace `rules/`, never here.
-This file holds the repository agent's scope, limits and checks.
+- The package is public and neutral: no host name, `performer`, `member`, `gender`, `site` or product term in `src/`, `config/` or rules. `tests/ArchTest.php` checks it.
+- No local feedback rows and no `database` engine. Feedback goes only to the engine.
+- Host interfaces take string ids, never host models.
+- Code from the earlier Gorse package moves in as the `gorse` driver: fit each part to `Scenario` and `Engine`, never copy a file blindly.
+- Commit no `composer.lock`.
+- Read a host application's code only to learn behaviour. Never run Artisan, tests or queries there.
+- PHP 8.5 or later (CI runs 8.6). Boost is not installed: use installed source and official docs.
 
-Read the current assignment and only the linked requirements and checks it needs.
-Build to the recommender section of the workspace design that the brief names.
-The knowledge base area is `docs/`; read a page only when the prompt names it or for a docs task.
-Use the shared `knowledge-base` skill only for documentation tasks.
-Use `test-suite-audit` only when the task calls for a test suite audit.
+## Commands and tests
 
-## Load only the rules of the task
+```bash
+composer update                        # when vendor/ is absent
+composer lint                          # Rector and Pint
+vendor/bin/pest <test file>            # focused test
+```
 
-1. Read `.ai/rules/workspace/load-map.md` and load the rows of your task.
-2. Read `.ai/rules/index.md`. Load each repository rule whose paths match the task.
-3. Consult generated guidance only when installed-version facts are needed. Shared rules win each conflict.
+Tests run on Testbench. Run Pint on changed files.
+The full run, `composer test:task`, is only when Yaniv asks.
 
-Load the union of matching rows once. Do not load all shared rules or coordinator instructions.
-For a normal PHP flow, load the PHP, read/write flow and test rows.
-Load the contract row for an Engine or driver contract change.
-Load the queue, package setup or storage rows only when applicable.
-At completion, load the commit/report row. Follow its review and report checks.
+## Release and limits
 
-Boost is not installed. Testbench uses a vendor application base, and the generated MCP command requires a missing root `artisan`.
-Use installed package source and official version documentation to check framework APIs.
-If a later task adds Boost, keep its output separate from this file.
-Set guideline paths to `.ai/laravel-boost.md` and skill paths to `.agents/skills` for every supported agent.
-Never edit generated Boost output. Control it through `config/boost.php`, `boost.json` or `.ai/guidelines/`.
-After an update, inspect the diff by workspace `rules/laravel-tooling.md`.
-
-## Scope and limits
-
-1. Write only in this repository, on the task branch. Read other repositories only.
-2. Read the code of a host application only to learn current behaviour. Never use it as a dependency.
-   Never run Artisan, tests or queries there.
-3. Use no host words in `src/` or `config/`: no host name, `performer`, `member`, `gender` or `site`.
-   Check this boundary in `tests/ArchTest.php`.
-4. Store no local feedback rows. Do not add a `database` engine. Send feedback only to the engine.
-5. The content of the team's earlier Gorse package moves into this package as the `gorse` driver, by the design.
-   Never copy a file blindly: fit each part to the `Scenario` API, the `Engine` contract and these limits.
-6. Commit no `composer.lock`. A package lets the host resolve dependency versions.
-7. Commit logical steps locally by the shared Git rules. Report to the coordinator.
-   Never merge. Push or open a PR only on request.
-
-## Repository facts
-
-The stack is PHP 8.5 or later (CI runs 8.6), Laravel 13, Orchestra Testbench and Pest 5.
-Code is under `src/`; package configuration is in `config/sommelier.php`.
-The Engine drivers include a circuit breaker, sync only on change and a fake for tests.
-Host interfaces take string ids, never host models.
-Read `.ai/rules/sommelier.md` for driver selection, engine failure fallback and queue limits.
-It also holds the namespace and config boundary checks for package changes.
-
-## Commands and checks
-
-Run the worktree setup command that the brief names from this worktree.
-
-Use `composer update` when `vendor/` is absent. Do not commit the generated lock file.
-A builder runs only the test files of its task (`vendor/bin/pest <files>`) and Pint on its changed files. The coordinator runs `composer test:task` one time, when a feature or a phase closes. It checks lint, types, all tests and changed-line coverage.
-Set `PEST_PROCESSES` to override its default of 4 processes.
-Never run `composer test:local`, `composer test` or a full coverage job: they still measure line coverage.
-CI (`.github/workflows/tests.yml`) runs by hand and two times a month: lint, types, type coverage and tests, without coverage.
-Run one gate per worktree at a time.
-The task gate drops Laravel parallel test databases after the run.
-
-Give the coordinator docs notes for changed flows, rules, limits and edge cases, with file paths.
+A push deploys nothing; CI runs by hand and two times a month. Push, tag or open a PR only on request.
+Write only in this repository.
