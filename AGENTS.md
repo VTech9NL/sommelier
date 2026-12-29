@@ -1,7 +1,5 @@
 # sommelier
 
-**Spend nothing.** In development and tests, never make a paid call or run a real flow that costs money (AI models, payments, payouts, calls, messages, provider sessions). Use `RECOMMENDER_DRIVER=null` or `src/Testing/FakeEngine.php`. If no demo or fake exists, stop and ask Yaniv.
-
 `vtech9/sommelier`: a public Laravel package for recommendations (`gorse` and `null` drivers). PHP 8.5 or later, Testbench, no database.
 
 ## Neighbours
