@@ -11,7 +11,7 @@ python3 ../scripts/context.py --path sommelier/<file> --role builder   # from th
 python3 ../scripts/context.py --repo sommelier --find "<words>"        # from a question
 ```
 
-The page gives the intended behaviour. If the code and the page differ, report it. In a separate clone, `.ai/workspace-AGENTS.md` leads to the workspace.
+The page gives the intended behaviour. If the code and the page differ, report it. Product words and decisions: `../GLOSSARY-MAP.md`. In a separate clone, `.ai/workspace-AGENTS.md` leads to the workspace.
 
 ## Neighbours
 
