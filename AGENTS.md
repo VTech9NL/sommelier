@@ -1,31 +1,25 @@
-# AGENTS.md
+# sommelier
 
-`vtech9/sommelier` is a public Laravel package (GitHub, Packagist) for recommendations, in the style of Scout: one `Scenario` API, an `Engine` contract, `gorse` and `null` drivers.
-Hosts use the package contract; the package never depends on a host.
-The private team workspace that the brief names holds the shared rules: read its `AGENTS.md`, then `.ai/rules/sommelier.md`.
+**Spend nothing.** In development and tests, never make a paid call or run a real flow that costs money (AI models, payments, payouts, calls, messages, provider sessions). Use `RECOMMENDER_DRIVER=null` or `src/Testing/FakeEngine.php`. If no demo or fake exists, stop and ask Yaniv.
 
-## Rules
+`vtech9/sommelier`: a public Laravel package for recommendations (`gorse` and `null` drivers). PHP 8.5 or later, Testbench, no database.
 
-- The package is public and neutral: no host name, `performer`, `member`, `gender`, `site` or product term in `src/`, `config/` or rules. `tests/ArchTest.php` checks it.
-- No local feedback rows and no `database` engine. Feedback goes only to the engine.
-- Host interfaces take string ids, never host models.
-- Code from the earlier Gorse package moves in as the `gorse` driver: fit each part to `Scenario` and `Engine`, never copy a file blindly.
-- Commit no `composer.lock`.
-- Read a host application's code only to learn behaviour. Never run Artisan, tests or queries there.
-- PHP 8.5 or later (CI runs 8.6). Boost is not installed: use installed source and official docs.
+## Neighbours
 
-## Commands and tests
+Hosts use its contract; it never depends on a host.
+
+## Commands
 
 ```bash
-composer update                        # when vendor/ is absent
-composer lint                          # Rector and Pint
-vendor/bin/pest <test file>            # focused test
+composer update                # when vendor/ is absent; do not commit composer.lock
+composer lint                  # Rector and Pint
+vendor/bin/pest <test file>    # focused test
 ```
 
-Tests run on Testbench. Run Pint on changed files.
-The full run, `composer test:task`, is only when Yaniv asks.
+Run the full suite only when Yaniv asks.
 
-## Release and limits
+## Deploy
 
-A push deploys nothing; CI runs by hand and two times a month. Push, tag or open a PR only on request.
-Write only in this repository.
+A push deploys nothing. Push, tag or open a PR only on request.
+
+**Hard limits:** public package: no host name or product term; write only here; never run anything in a host application.
